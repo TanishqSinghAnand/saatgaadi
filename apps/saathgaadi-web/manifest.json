@@ -4,6 +4,6 @@
   "description": "Shared loads for rural freight, full both ways",
   "start_url": "index.html#book",
   "display": "standalone",
-  "background_color": "#f3f7f5",
-  "theme_color": "#16302b"
+  "background_color": "#f7f4ee",
+  "theme_color": "#1e4436"
 }

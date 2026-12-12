@@ -3,29 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16302b">
+<meta name="theme-color" content="#1e4436">
 <title>SaathGaadi</title>
 <link rel="manifest" href="manifest.json">
+<link rel="preload" href="fonts/noto-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="app">
-  <header class="appbar">
-    <div class="brand"><span class="logo">SG</span><div><b>SaathGaadi</b><small id="role">Farmer &middot; Samrala</small></div></div>
-    <div class="bar-btns"><button class="chip" id="switchRole" hidden data-t="switch_role">Switch role</button><button class="chip lang" id="lang" title="Language">EN</button></div>
-  </header>
-  <div class="offline" id="offline">Offline: bookings saved on phone, will sync</div>
+  <!-- phone: top bar + bottom tabs; tablet/desktop: left sidebar -->
+  <aside class="side">
+    <header class="brand">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div class="brand-text"><b>SaathGaadi</b><small id="role">Farmer &middot; Samrala</small></div>
+    </header>
+    <nav class="tabs" id="tabs" aria-label="Screens">
+      <a href="#farmer" data-s="farmer" data-roles="farmer"><i class="ic ic-home"></i><span data-t="nav_home">Home</span></a>
+      <a href="#book" data-s="book" data-roles="farmer all"><i class="ic ic-mic"></i><span data-t="nav_book">Book</span></a>
+      <a href="#trip" data-s="trip" data-roles="farmer all"><i class="ic ic-trip"></i><span data-t="nav_trip">My trip</span></a>
+      <a href="#offers" data-s="offers" data-roles="driver all"><i class="ic ic-truck"></i><span data-t="nav_offers">Offers</span></a>
+      <a href="#pool" data-s="pool" data-roles="mandi driver all"><i class="ic ic-map"></i><span data-t="nav_pool">Pool</span></a>
+    </nav>
+    <div class="bar-btns">
+      <button class="chip" id="switchRole" hidden><i class="ic ic-switch"></i><span class="chip-label" data-t="switch_role">Switch role</span></button>
+      <button class="chip lang" id="lang" title="Language" aria-label="Language">EN</button>
+    </div>
+  </aside>
 
+  <div class="work">
+  <div class="offline" id="offline">Offline: bookings saved on phone, will sync</div>
   <main>
     <!-- ROLE ENTRY (demo only, not authentication) -->
     <section class="screen" id="s-login">
-      <div class="hello"><h1 data-t="login_title">Who is using SaathGaadi?</h1><p data-t="login_sub"></p></div>
-      <div class="demo-tag" data-t="demo_signin"></div>
-      <button class="role-btn" data-role="farmer"><b data-t="role_farmer"></b><small id="loginFarmer">Simran Kaur</small></button>
-      <button class="role-btn" data-role="driver"><b data-t="role_driver"></b><small id="loginDriver">Gurdev Singh</small></button>
-      <button class="role-btn" data-role="mandi"><b data-t="role_mandi"></b><small data-t="role_mandi_sub"></small></button>
+      <header class="page-h"><h1 data-t="login_title">Who is using SaathGaadi?</h1><p data-t="login_sub"></p></header>
+      <p class="demo-tag" data-t="demo_signin"></p>
+      <div class="roles">
+        <button class="role-btn" data-role="farmer"><i class="ic ic-home"></i><span><b data-t="role_farmer"></b><small id="loginFarmer">Simran Kaur</small></span><i class="ic ic-chev"></i></button>
+        <button class="role-btn" data-role="driver"><i class="ic ic-truck"></i><span><b data-t="role_driver"></b><small id="loginDriver">Gurdev Singh</small></span><i class="ic ic-chev"></i></button>
+        <button class="role-btn" data-role="mandi"><i class="ic ic-map"></i><span><b data-t="role_mandi"></b><small data-t="role_mandi_sub"></small></span><i class="ic ic-chev"></i></button>
+      </div>
       <div class="reset-box" id="resetBox" hidden>
-        <button class="ghost wide" id="btnReset" data-t="reset_demo">Reset demo</button>
+        <button class="ghost" id="btnReset" data-t="reset_demo">Reset demo</button>
         <p class="muted" data-t="reset_note"></p>
       </div>
       <p class="muted" id="resetMsg"></p>
@@ -33,96 +51,134 @@
 
     <!-- FARMER HOME -->
     <section class="screen" id="s-farmer">
-      <div class="hello"><h1 id="fHello"></h1><p id="fSub"></p></div>
-      <div id="fNext"></div>
-      <div class="two-btns"><button id="fVoice" data-t="book_voice"></button><button class="ghost" id="fNew" data-t="new_booking"></button></div>
-      <form class="card form" id="fForm" hidden></form>
-      <div id="fMsg"></div>
-      <h3 class="sec" data-t="upcoming"></h3>
-      <div id="fBookings"></div>
-      <h3 class="sec" data-t="repeat_orders"></h3>
-      <div id="fOrders"></div>
-      <p class="muted demo-note" data-t="demo_recurring"></p>
+      <header class="page-h"><h1 id="fHello"></h1><p id="fSub"></p></header>
+      <div class="cols">
+        <div class="col">
+          <div id="fNext"></div>
+          <div class="two-btns"><button id="fVoice"><i class="ic ic-mic"></i><span data-t="book_voice"></span></button><button class="ghost" id="fNew" data-t="new_booking"></button></div>
+          <form class="panel form" id="fForm" hidden></form>
+          <div id="fMsg"></div>
+          <h2 class="sec" data-t="upcoming"></h2>
+          <div id="fBookings" class="stack"></div>
+        </div>
+        <div class="col side-col">
+          <h2 class="sec" data-t="repeat_orders"></h2>
+          <div id="fOrders" class="stack"></div>
+          <p class="demo-tag" data-t="demo_recurring"></p>
+        </div>
+      </div>
     </section>
+
     <!-- BOOK -->
     <section class="screen" id="s-book">
-      <div class="hello">
-        <h1>Send your load to mandi</h1>
-        <p>Speak in your language. We find neighbours going the same way.</p>
+      <header class="page-h"><h1 data-t="book_title">Book a load by voice</h1><p data-t="book_sub"></p></header>
+      <div class="cols">
+        <div class="col">
+          <div class="chat" id="chat" aria-live="polite"></div>
+        </div>
+        <div class="col side-col sticky">
+          <button class="mic" id="mic"><i class="ic ic-mic"></i><span id="micLabel" data-t="mic_tap">Tap and speak</span></button>
+          <p class="hint" data-t="book_hint"></p>
+          <div class="samples" id="samples"></div>
+        </div>
       </div>
-      <div class="chat" id="chat"></div>
-      <div class="samples" id="samples"></div>
-      <button class="mic" id="mic"><span class="mic-ic"></span><span id="micLabel">Tap and speak</span></button>
-      <p class="hint">No reading needed &middot; Works on a basic phone by call or SMS</p>
     </section>
 
     <!-- MY TRIP -->
     <section class="screen" id="s-trip">
-      <div class="status-card">
-        <div class="st-top"><span class="pill ok" id="tripPill">Pooled</span><span class="muted" id="tripWin"></span></div>
-        <h2 id="tripTitle"></h2>
-        <div class="veh" id="tripVeh"></div>
-        <ol class="timeline" id="tripStops"></ol>
-      </div>
-      <div class="card price">
-        <div class="row"><span>Your share</span><b id="pShare"></b></div>
-        <div class="row muted"><span>Solo trip would cost</span><s id="pSolo"></s></div>
-        <div class="save-big" id="pSave"></div>
-        <div class="how">
-          <b id="pHowT">How your price was set</b>
-          <p id="pHow"></p>
+      <header class="page-h">
+        <div class="st-top"><span class="st" id="tripPill"></span><span class="muted" id="tripWin"></span></div>
+        <h1 id="tripTitle"></h1>
+        <p class="veh" id="tripVeh"></p>
+      </header>
+      <div class="cols">
+        <div class="col">
+          <div class="panel">
+            <h2 class="panel-h" data-t="route_title">Route</h2>
+            <ol class="route" id="tripStops"></ol>
+          </div>
+          <div class="panel" id="whyCard" hidden>
+            <h2 class="panel-h" data-t="why_title"></h2>
+            <p class="why" id="pWhy"></p>
+          </div>
         </div>
-        <div class="sim-tag" data-t="sim_tag"></div>
+        <div class="col side-col">
+          <div class="panel price">
+            <h2 class="panel-h" data-t="price_title">Price</h2>
+            <div class="row"><span data-t="your_share">Your share</span><b id="pShare"></b></div>
+            <div class="row solo"><span data-t="solo_cost">Solo trip would cost</span><s id="pSolo"></s></div>
+            <div class="save-big" id="pSave"></div>
+            <div class="how">
+              <b id="pHowT">How your price was set</b>
+              <p id="pHow"></p>
+            </div>
+            <p class="demo-tag" data-t="sim_tag"></p>
+          </div>
+          <div class="panel">
+            <h2 class="panel-h" data-t="sharing">Sharing this trip</h2>
+            <div id="coShip"></div>
+          </div>
+          <button class="ghost wide" id="btnListen"><i class="ic ic-sound"></i><span data-t="read_aloud">Read aloud</span></button>
+        </div>
       </div>
-      <div class="card" id="whyCard" hidden>
-        <b class="card-h" data-t="why_title"></b>
-        <p class="why" id="pWhy"></p>
-      </div>
-      <div class="card">
-        <b class="card-h">Sharing this trip</b>
-        <div id="coShip"></div>
-      </div>
-      <button class="ghost wide" id="btnListen">&#9654; <span data-t="read_aloud">Read aloud</span></button>
     </section>
 
     <!-- OFFERS (transporter) -->
     <section class="screen" id="s-offers">
-      <div class="earn-head">
-        <div><small data-t="offered_n">Offered today</small><b id="offCount"></b></div>
-        <div><small data-t="if_all">If you accept all</small><b id="offEarn"></b></div>
-      </div>
-      <label class="sort-row" id="sortRow" hidden><input type="checkbox" id="sortPay"> <span data-t="sort_pay"></span></label>
-      <p class="muted" id="sortNote" hidden data-t="sort_note"></p>
-      <div id="offers"></div>
-      <h3 class="sec" id="accH" hidden data-t="drv_accepted"></h3>
-      <div id="accepted"></div>
-      <p class="muted" id="reofferNote" hidden data-t="reoffer_note"></p>
-      <div class="card">
-        <b class="card-h">Activity</b>
-        <ol class="log" id="log"></ol>
+      <header class="page-h">
+        <h1 data-t="drv_page">Trip offers</h1>
+        <dl class="earn-head">
+          <div><dt data-t="offered_n">Offered</dt><dd id="offCount"></dd></div>
+          <div><dt data-t="if_all">If you accept all</dt><dd id="offEarn"></dd></div>
+        </dl>
+      </header>
+      <div class="cols">
+        <div class="col">
+          <div class="sec-row"><h2 class="sec" data-t="drv_offers">New offers</h2>
+            <label class="sort-row" id="sortRow" hidden><input type="checkbox" id="sortPay"> <span data-t="sort_pay"></span></label></div>
+          <p class="muted" id="sortNote" hidden data-t="sort_note"></p>
+          <div id="offers" class="stack"></div>
+        </div>
+        <div class="col side-col">
+          <h2 class="sec" id="accH" hidden data-t="drv_accepted"></h2>
+          <div id="accepted" class="stack"></div>
+          <p class="muted" id="reofferNote" hidden data-t="reoffer_note"></p>
+          <div class="panel">
+            <h2 class="panel-h" data-t="activity">Activity</h2>
+            <ol class="log" id="log"></ol>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- POOL (FPO / cafe operator) -->
+    <!-- POOL (mandi / FPO operator) -->
     <section class="screen" id="s-pool">
-      <div class="card map-card">
-        <div class="card-h-row"><b class="card-h">Tomorrow's pooled trips</b><select id="district" class="district-pick" hidden></select></div>
-        <div class="muted" id="solver"></div>
-        <svg id="map" viewBox="0 0 360 300"></svg>
-        <div class="legend"><span class="lg out"></span>To mandi <span class="lg back"></span>Return load</div>
+      <header class="page-h row-h">
+        <div><h1 data-t="pool_title">Tomorrow's pooled trips</h1><p id="solver"></p></div>
+        <select id="district" class="district-pick" hidden aria-label="District"></select>
+      </header>
+      <div class="cols pool-cols">
+        <div class="col">
+          <div class="panel map-card">
+            <svg id="map" role="img" aria-label="Map of pooled routes"></svg>
+            <div class="legend"><span><i class="lg out"></i><span data-t="to_mandi">To mandi</span></span><span><i class="lg back"></i><span data-t="return_load">Return load</span></span><span><i class="lg empty"></i><span data-t="lg_empty">Empty return</span></span></div>
+          </div>
+        </div>
+        <div class="col side-col">
+          <div class="panel">
+            <h2 class="panel-h" data-t="cmp_title">Pooled vs solo trips</h2>
+            <table class="cmp"><thead><tr><th></th><th data-t="col_pooled">Pooled</th><th data-t="col_solo">Solo</th><th data-t="col_change">Change</th></tr></thead><tbody id="metrics"></tbody></table>
+          </div>
+          <button class="wide" id="btnRun" data-t="rerun">Re-run pooling</button>
+        </div>
       </div>
-      <div class="metrics" id="metrics"></div>
-      <button class="wide" id="btnRun">Re-run pooling</button>
+      <div class="panel ledger-panel">
+        <div class="panel-h-row"><h2 class="panel-h" data-t="ledger_title">Trip ledger</h2><span class="muted" data-t="ledger_sub"></span></div>
+        <div id="ledger"></div>
+      </div>
     </section>
   </main>
-
-  <nav class="tabs" id="tabs">
-    <a href="#farmer" data-s="farmer" data-roles="farmer"><i class="ic ic-home"></i>Home</a>
-    <a href="#book" data-s="book" data-roles="farmer all"><i class="ic ic-mic"></i>Book</a>
-    <a href="#trip" data-s="trip" data-roles="farmer all"><i class="ic ic-trip"></i>My trip</a>
-    <a href="#offers" data-s="offers" data-roles="driver all"><i class="ic ic-truck"></i>Offers</a>
-    <a href="#pool" data-s="pool" data-roles="mandi driver all"><i class="ic ic-map"></i>Pool</a>
-  </nav>
+  </div>
 </div>
 <script src="config.js"></script>
 <script src="i18n.js"></script>

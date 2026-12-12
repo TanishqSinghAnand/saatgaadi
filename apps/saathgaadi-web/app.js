@@ -2,7 +2,7 @@
   const D = window.SG_DATA, E = window.SG_ENGINE, I18N = window.SG_I18N;
   const $ = (id) => document.getElementById(id);
   const rs = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
-  const COLORS = ["#2e6b57", "#c0553a", "#3b7ea1", "#8a5cb8", "#d08a1e", "#4f8a3a", "#a33f6b", "#2f5d8a", "#7a6a2e"];
+  const INK = { forest: "#1d6149", deep: "#1e4436", turmeric: "#d9a032", terra: "#a8452c", grey: "#a39b8e", ink: "#221f1a", ink3: "#6e675d", card: "#fdfbf7" };
   const hhmm = (m) => { m = Math.round(m); const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, "0"); return `${h > 12 ? h - 12 : h}:${mm} ${h >= 12 ? "PM" : "AM"}`; };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -38,7 +38,11 @@
   const winText = (w) => String(w).replace("Tomorrow", t("tomorrow"));
   function applyI18n() { document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); }); }
   const LANGS = [["hi", "हिं"], ["pa", "ਪੰ"], ["en", "EN"]];
-  function showLang() { $("lang").textContent = (LANGS.find((l) => l[0] === state.lang) || LANGS[2])[1]; applyI18n(); }
+  function showLang() {
+    $("lang").textContent = (LANGS.find((l) => l[0] === state.lang) || LANGS[2])[1];
+    document.documentElement.lang = state.lang || "en";  // picks the right Noto face and screen-reader voice
+    applyI18n();
+  }
   $("lang").onclick = () => {
     const i = LANGS.findIndex((l) => l[0] === state.lang);
     state.lang = LANGS[(i + 1) % LANGS.length][0];
@@ -143,32 +147,33 @@
 
   // ---------- FARMER HOME ----------
   const GOODS = ["Potato", "Paddy", "Wheat", "Maize", "Cauliflower", "Peas", "Mustard", "Kinnow", "Milk cans", "Tomato", "Onion"];
-  const pillOf = (st) => ({ offered: ["st_offered", "offered"], accepted: ["st_accepted", ""], needs_vehicle: ["st_needs_vehicle", "warn"], unplanned: ["st_unplanned", "warn"] }[st] || ["st_unplanned", "warn"]);
+  const pillOf = (st) => ({ offered: ["st_offered", "wait"], accepted: ["st_accepted", "ok"], needs_vehicle: ["st_needs_vehicle", "warn"], unplanned: ["st_unplanned", "warn"] }[st] || ["st_unplanned", "warn"]);
+  const empty = (key) => `<div class="card empty">${esc(t(key))}</div>`;
   function dateText(iso, weekday) {
     const d = new Date(iso + "T00:00:00"), tm = new Date(); tm.setDate(tm.getDate() + 1);
     const tomorrow = d.toDateString() === tm.toDateString();
     return `${dayNames()[weekday]} ${d.getDate()}${tomorrow ? " · " + t("tomorrow") : ""}`;
   }
   async function renderFarmer() {
-    $("fHello").textContent = t("hello", { name: FARMER.split(" ")[0] });
-    $("fSub").textContent = t("farmer_sub", { village: state.home, mandi: state.mandi });
-    $("fMsg").innerHTML = state.msg ? `<div class="card muted">${esc(state.msg)}</div>` : ""; state.msg = "";
+    $("fHello").textContent = t("farmer_title");
+    $("fSub").textContent = t("farmer_sub", { name: FARMER, village: state.home, mandi: state.mandi });
+    $("fMsg").innerHTML = state.msg ? `<div class="card next wait"><p>${esc(state.msg)}</p></div>` : ""; state.msg = "";
     if (!state.live) {
-      $("fNext").innerHTML = `<div class="card muted">${esc(t("needs_server"))}</div>`;
+      $("fNext").innerHTML = empty("needs_server");
       $("fBookings").innerHTML = $("fOrders").innerHTML = ""; return;
     }
     let f;
-    try { f = await call(`/api/farmer?name=${encodeURIComponent(FARMER)}`); } catch (e) { $("fNext").innerHTML = `<div class="card muted">${esc(e.message)}</div>`; return; }
+    try { f = await call(`/api/farmer?name=${encodeURIComponent(FARMER)}`); } catch (e) { $("fNext").innerHTML = `<div class="card empty">${esc(e.message)}</div>`; return; }
     const order = { unplanned: 0, needs_vehicle: 1, offered: 2, accepted: 3 };
     const bks = f.bookings.slice().sort((a, b) => (a.window > b.window) - (a.window < b.window) || ((a.trip && a.trip.pickup_minute) || 0) - ((b.trip && b.trip.pickup_minute) || 0));
     const next = bks.slice().sort((a, b) => order[a.state] - order[b.state])[0];
-    let nx = t("next_none"), warn = false;
-    if (next && (next.state === "unplanned" || next.state === "needs_vehicle")) { nx = t("next_unplanned", { kg: next.kg, goods: next.goods }); warn = true; }
+    let nx = t("next_none"), cls = "";
+    if (next && (next.state === "unplanned" || next.state === "needs_vehicle")) { nx = t("next_unplanned", { kg: next.kg, goods: next.goods }); cls = "warn"; }
     else if (next && next.state === "accepted") nx = t("next_accepted", { village: next.from, time: hhmm(next.trip.pickup_minute) });
-    else if (next) nx = t("next_offered", { goods: next.goods, window: winText(next.window) });
-    $("fNext").innerHTML = `<div class="card next ${warn ? "warn" : ""}"><b>${esc(t("next_title"))}</b>${esc(nx)}</div>`;
-    $("fBookings").innerHTML = bks.map(bookingCard).join("") || `<div class="card muted">${esc(t("no_bookings"))}</div>`;
-    $("fOrders").innerHTML = f.recurring.map(orderCard).join("") || `<div class="card muted">${esc(t("no_orders"))}</div>`;
+    else if (next) { nx = t("next_offered", { goods: next.goods, window: winText(next.window) }); cls = "wait"; }
+    $("fNext").innerHTML = next ? `<div class="card next ${cls}"><b>${esc(t("next_title"))}</b><p>${esc(nx)}</p></div>` : empty("next_none");
+    $("fBookings").innerHTML = bks.map(bookingCard).join("") || empty("no_bookings");
+    $("fOrders").innerHTML = f.recurring.map(orderCard).join("") || empty("no_orders");
     $("fBookings").querySelectorAll("button[data-split]").forEach((b) => (b.onclick = () => previewSplit(b.dataset.split, $("split-" + b.dataset.split))));
     $("fOrders").querySelectorAll("button[data-o]").forEach((b) => (b.onclick = () => orderAction(b, f.recurring.find((o) => o.id === b.dataset.o))));
   }
@@ -178,8 +183,8 @@
     let body;
     if (tr) {
       const n = tr.neighbours, veh = { owner: tr.vehicle.owner, type: tr.vehicle.type.toLowerCase() };
-      body = `<div class="money"><div><small>${esc(t("you_pay"))}</small><br><b>${rs(tr.pays)}</b></div>
-        <div style="text-align:right"><s>${esc(t("alone", { solo: rs(tr.solo) }))}</s><br><span class="save">${esc(t("you_save", { x: rs(tr.saves) }))}</span></div></div>
+      body = `<div class="money"><div><small>${esc(t("you_pay"))}</small><b>${rs(tr.pays)}</b></div>
+        <div class="alt"><s>${esc(t("alone", { solo: rs(tr.solo) }))}</s><span class="save">${esc(t("you_save", { x: rs(tr.saves) }))}</span></div></div>
         <p>${esc(t("pickup_at", { time: hhmm(tr.pickup_minute) }))} · ${esc(t(n > 1 ? "with_n" : n ? "with_1" : "with_0", { n, ...veh }))}</p>
         <div class="row-btns"><button class="ghost" onclick="location.hash='#trip?id=${esc(b.id)}'">${esc(t("see_trip"))}</button></div>`;
     } else {
@@ -187,8 +192,8 @@
         <p class="muted">${esc(t("fallback_opts"))}</p>
         ${b.too_big && !b.recurring ? `<div class="row-btns"><button data-split="${esc(b.id)}">${esc(t("split_btn"))}</button></div><div id="split-${esc(b.id)}"></div>` : ""}`;
     }
-    return `<div class="card bk"><h4><span>${esc(b.goods)}, ${b.kg} kg</span><span class="pill ${pc}">${esc(t(pk))}</span></h4>
-      <div class="sub">${esc(b.from)} → ${esc(state.mandi)} · ${esc(when)}${b.recurring ? " · ↻" : ""}</div>${body}</div>`;
+    return `<div class="card bk"><h4><span>${esc(b.goods)}, ${b.kg} kg</span><span class="st ${pc}">${esc(t(pk))}</span></h4>
+      <div class="sub">${esc(b.from)} → ${esc(state.mandi)} · ${esc(when)}${b.recurring ? ` · <i class="ic ic-sm ic-repeat" title="${esc(t("repeat_orders"))}"></i>` : ""}</div>${body}</div>`;
   }
   async function previewSplit(bid, box) {
     box.innerHTML = `<div class="split">${esc(t("split_working"))}</div>`;
@@ -213,9 +218,9 @@
   function orderCard(o) {
     const active = o.status === "active";
     const ups = o.upcoming.map((u) => `<li class="${u.state}"><span>${esc(dateText(u.date, u.weekday))}</span><span>${esc(t("u_" + u.state))}</span></li>`).join("");
-    return `<div class="card bk"><h4><span>${esc(o.goods)}, ${o.kg} kg</span><span class="pill ${active ? "" : "offered"}">${esc(t(active ? "ord_active" : "ord_paused"))}</span></h4>
+    return `<div class="card bk"><h4><span>${esc(o.goods)}, ${o.kg} kg</span><span class="st ${active ? "ok" : "off"}">${esc(t(active ? "ord_active" : "ord_paused"))}</span></h4>
       <div class="sub">${esc(t("every", { days: o.days.map((d) => dayNames()[d]).join(", ") }))} · ${esc(o.village)} · ${esc(winText(o.window))}</div>
-      <b class="muted">${esc(t("next7"))}</b><ul class="upc">${ups}</ul>
+      <span class="upc-h">${esc(t("next7"))}</span><ul class="upc">${ups}</ul>
       <div class="row-btns"><button class="ghost" data-o="${esc(o.id)}" data-a="${active ? "pause" : "resume"}">${esc(t(active ? "pause" : "resume"))}</button>
         <button class="ghost" data-o="${esc(o.id)}" data-a="edit">${esc(t("edit"))}</button>
         <button class="warn" data-o="${esc(o.id)}" data-a="cancel">${esc(t("cancel_order"))}</button></div></div>`;
@@ -280,7 +285,7 @@
   }
   function renderBook(demo) {
     const samples = state.samples || SAMPLES;
-    $("samples").innerHTML = samples.map((s, i) => `<button data-i="${i}">“${esc(s)}”</button>`).join("");
+    $("samples").innerHTML = `<p class="samples-h">${esc(t("samples_title"))}</p>` + samples.map((s, i) => `<button data-i="${i}">“${esc(s)}”</button>`).join("");
     $("samples").querySelectorAll("button").forEach((b) => (b.onclick = () => sendVoice(samples[+b.dataset.i])));
     if (demo && !$("chat").children.length) { sendVoice(samples[0], true); $("samples").innerHTML = ""; }
   }
@@ -319,13 +324,13 @@
   const YES_WORD = { Hindi: "Haan / Yes", "Hindi-English": "Haan / Yes", Punjabi: "Haanji / Yes", "Punjabi-English": "Haanji / Yes" };
   function heardTable(p) {
     const c = (k) => (p[k] && p.conf[k] ? `<span class="conf">${Math.round(p.conf[k] * 100)}%</span>` : "");
-    const v = (k, x) => (p[k] ? `<b>${esc(x)}</b>` : `<span class="muted">not heard yet</span>`);
+    const v = (k, x) => (p[k] ? `<b>${esc(x)}</b>` : `<span class="muted">${esc(t("not_heard"))}</span>`);
     return `<table class="booking">
-        <tr><td>Goods</td><td>${v("goods", p.goods)}${c("goods")}</td></tr>
-        <tr><td>Quantity</td><td>${v("kg", `${p.qty || p.kg + " kg"} (${p.kg} kg)`)}${c("kg")}</td></tr>
-        <tr><td>Pickup</td><td>${v("from", p.from)}${c("from")}</td></tr>
-        <tr><td>Drop</td><td>${v("to", p.to)}${c("to")}</td></tr>
-        <tr><td>When</td><td>${v("window", p.window)}${c("window")}</td></tr>
+        <tr><td>${esc(t("form_goods"))}</td><td>${v("goods", p.goods)}${c("goods")}</td></tr>
+        <tr><td>${esc(t("h_qty"))}</td><td>${v("kg", `${p.qty || p.kg + " kg"} (${p.kg} kg)`)}${c("kg")}</td></tr>
+        <tr><td>${esc(t("h_from"))}</td><td>${v("from", p.from)}${c("from")}</td></tr>
+        <tr><td>${esc(t("h_to"))}</td><td>${v("to", p.to)}${c("to")}</td></tr>
+        <tr><td>${esc(t("h_when"))}</td><td>${v("window", p.window)}${c("window")}</td></tr>
       </table>`;
   }
   // the farmer fixes what the speech model missed or guessed; the booking still needs their yes afterwards
@@ -405,10 +410,10 @@
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     rec.onstop = () => {
       stream.getTracks().forEach((t) => t.stop());
-      $("mic").classList.remove("rec"); $("micLabel").textContent = "Tap and speak"; rec = null;
+      $("mic").classList.remove("rec"); $("micLabel").textContent = t("mic_tap"); rec = null;
       sendAudio(new Blob(chunks, { type: chunks[0] ? chunks[0].type : "audio/webm" }), (Date.now() - t0) / 1000);
     };
-    rec.start(); $("mic").classList.add("rec"); $("micLabel").textContent = "Recording… tap to send";
+    rec.start(); $("mic").classList.add("rec"); $("micLabel").textContent = t("mic_rec");
     setTimeout(() => rec && rec.state === "recording" && rec.stop(), 30000);
   };
 
@@ -426,9 +431,9 @@
     }
     const me = tr.shares.find((s) => s.id === meId) || tr.shares[0];
     const [pk, pc] = pillOf(tr.status === "skipped" ? "offered" : tr.status || "offered");
-    $("tripPill").hidden = false; $("tripPill").className = "pill " + pc; $("tripPill").textContent = t(pk);
+    $("tripPill").hidden = false; $("tripPill").className = "st " + pc; $("tripPill").textContent = t(pk);
     $("tripWin").textContent = winText(tr.window);
-    $("tripTitle").textContent = `${me.goods}, ${me.kg} kg to ${state.mandi}`;
+    $("tripTitle").textContent = t("trip_title", { goods: me.goods, kg: me.kg, mandi: state.mandi });
     $("tripVeh").textContent = `${tr.vehicle.owner} · ${tr.vehicle.type} ${tr.vehicle.reg} · ${Math.round(tr.outKm)} km`;
     let clock = 5 * 60 + 10;
     const stops = tr.stops.map((v, i) => {
@@ -436,10 +441,11 @@
       const mineHere = here.some((r) => r.id === me.id);
       const time = tr.times ? hhmm(tr.times[i].minute) : hhmm(clock);
       clock += 18;
-      return `<li class="${mineHere ? "me" : ""}">${mineHere ? "<b>Your pickup: " + esc(v) + "</b>" : "Pickup: " + esc(v)}<small>${time} · ${[...new Set(here.map((r) => r.goods))].map(esc).join(", ")}</small></li>`;
+      return `<li class="${mineHere ? "me" : ""}"><time>${time}</time><b>${esc(t(mineHere ? "your_pickup" : "pickup_v", { v }))}</b><small>${[...new Set(here.map((r) => r.goods))].map(esc).join(", ")}</small></li>`;
     });
-    stops.push(`<li class="mandi"><b>${esc(state.mandi)}</b><small>Arrive by ${tr.arrive ? hhmm(tr.arrive) : hhmm(clock)}</small></li>`);
-    if (tr.back.length) stops.push(`<li class="back">Return load: ${tr.back.map((b) => esc(b.goods) + " to " + esc(b.to)).join(", ")}<small>Truck does not come back empty</small></li>`);
+    const arrive = tr.arrive ? hhmm(tr.arrive) : hhmm(clock);
+    stops.push(`<li class="mandi"><time>${arrive}</time><b>${esc(state.mandi)}</b><small>${esc(t("arrive_by", { time: arrive }))}</small></li>`);
+    if (tr.back.length) stops.push(`<li class="back"><b>${esc(t("back_load", { list: backList(tr) }))}</b><small>${esc(t("back_note"))}</small></li>`);
     $("tripStops").innerHTML = stops.join("");
     $("pShare").textContent = rs(me.pays);
     $("pSolo").textContent = rs(me.solo);
@@ -463,8 +469,9 @@
     const why = [n ? t("why_body", { n, window: winText(tr.window), type, load: tr.outLoad, cap: tr.vehicle.cap }) : t("why_alone", { type }),
       tr.back.length ? t("why_back", { back: tr.backLoad, goods: [...new Set(tr.back.map((b) => b.goods))].join(", ") }) : t("why_noback")];
     $("pWhy").innerHTML = why.map(esc).join("<br>");
-    $("coShip").innerHTML = tr.shares.map((s) => `<div class="co"><div>${s.id === me.id ? "<b>You</b>" : esc(s.shipper.split(" ")[0])}<small>${esc(s.goods)}, ${s.kg} kg from ${esc(s.from)}</small></div><div><b>${rs(s.pays)}</b><small>${Math.round(s.share * 100)}% share</small></div></div>`).join("");
+    $("coShip").innerHTML = tr.shares.map((s) => `<div class="co ${s.id === me.id ? "me" : ""}"><div>${s.id === me.id ? `<b>${esc(t("you"))}</b>` : esc(s.shipper.split(" ")[0])}<small>${esc(t("from_v", { goods: s.goods, kg: s.kg, v: s.from }))}</small></div><div><b>${rs(s.pays)}</b><small>${esc(t("share_pct", { n: Math.round(s.share * 100) }))}</small></div></div>`).join("");
   }
+  const backList = (tr) => tr.back.map((b) => t("goods_to", { goods: b.goods, to: b.to })).join(", ");
   $("btnListen").onclick = () => { try { speechSynthesis.speak(new SpeechSynthesisUtterance($("pSave").textContent)); } catch (e) {} };
 
   // ---------- DRIVER: OFFERS ----------
@@ -475,20 +482,22 @@
   }
   function addLog(text, sub) { state.log.unshift({ text, sub }); }
   function offerCard(tr, st) {
-    const pill = st === "accepted" ? `<span class="pill">${esc(t("st_acc"))}</span>` : st === "skipped" ? `<span class="pill cancel">${esc(t("drv_passed"))}</span>` : `<span class="pill offered">${esc(t("st_new"))}</span>`;
+    const [sk, sc] = st === "accepted" ? ["st_acc", "ok"] : st === "skipped" ? ["drv_passed", "off"] : ["st_new", "wait"];
     const btns = st === "accepted" ? `<button class="warn" data-a="cancel" data-t="${tr.id}">${esc(t("cancel_trip"))}</button>`
       : st === "skipped" ? "" : `<button class="skip" data-a="skip" data-t="${tr.id}">${esc(t("skip"))}</button><button data-a="accept" data-t="${tr.id}">${esc(t("accept"))}</button>`;
     const cap = ME_V.cap, fillOut = Math.min(100, Math.round((tr.outLoad / cap) * 100)), fillBack = Math.min(100, Math.round((tr.backLoad / cap) * 100));
     // only what the driver needs: first name, goods, kg and village; no phone numbers
-    const stops = tr.stops.map((v, i) => `<li><b>${esc(v)}</b>${tr.times ? " · " + hhmm(tr.times[i].minute) : ""}<small>${tr.reqs.filter((r) => r.from === v).map((r) => `${esc(String(r.shipper).split(" ")[0])}: ${esc(r.goods)}, ${r.kg} kg`).join(" · ")}</small></li>`).join("");
-    return `<div class="card offer"><h3>${tr.id} · ${esc(winText(tr.window))} ${pill}</h3>
-      <div class="sub">${esc(t("km_round", { km: Math.round(tr.outKm + tr.retKm) }))}${tr.arrive ? " · " + esc(t("reach_by", { mandi: state.mandi.split(" ")[0], time: hhmm(tr.arrive) })) : ""}</div>
+    const tm = (m) => (m !== undefined ? `<time>${hhmm(m)}</time>` : "");
+    const stops = tr.stops.map((v, i) => `<li>${tm(tr.times && tr.times[i].minute)}<b>${esc(v)}</b><small>${tr.reqs.filter((r) => r.from === v).map((r) => `${esc(String(r.shipper).split(" ")[0])}: ${esc(r.goods)}, ${r.kg} kg`).join(" · ")}</small></li>`).join("");
+    return `<div class="card offer ${st === "skipped" ? "done" : ""}">
+      <div class="offer-top"><div><h3><span class="tid">${tr.id}</span> · ${esc(winText(tr.window))}</h3>
+        <div class="sub"><span class="st ${sc}">${esc(t(sk))}</span>${esc(t("km_round", { km: Math.round(tr.outKm + tr.retKm) }))}${tr.arrive ? " · " + esc(t("reach_by", { mandi: state.mandi.split(" ")[0], time: hhmm(tr.arrive) })) : ""}</div></div>
+        <div class="pay"><small>${esc(t("payout"))}</small><b>${rs(tr.earn)}</b></div></div>
       <div class="legs"><div>${esc(t("to_mandi"))}<b>${rs(tr.earnOut)}</b>${esc(t("load_of", { kg: tr.outLoad, cap }))}<div class="bar"><i style="width:${fillOut}%"></i></div></div>
-      <div class="back">${esc(t("return_load"))}<b>${tr.back.length ? rs(tr.earnBack) : esc(t("none"))}</b>${esc(t("load_of", { kg: tr.backLoad, cap }))}<div class="bar"><i style="width:${fillBack}%;background:#e9a23b"></i></div></div></div>
-      <div class="cap-line">${esc(t("payout"))}: <b>${rs(tr.earn)}</b></div>
-      <ul class="stops">${stops}<li><b>${esc(state.mandi)}</b></li></ul>
-      ${tr.back.length ? `<div class="route">Back: ${tr.back.map((b) => esc(b.goods) + " to " + esc(b.to)).join(", ")}</div>` : ""}
-      <div class="actions">${btns}</div></div>`;
+      <div>${esc(t("return_load"))}<b>${tr.back.length ? rs(tr.earnBack) : esc(t("none"))}</b>${esc(t("load_of", { kg: tr.backLoad, cap }))}<div class="bar back"><i style="width:${fillBack}%"></i></div></div></div>
+      <ol class="route compact">${stops}<li class="mandi">${tm(tr.arrive)}<b>${esc(state.mandi)}</b></li></ol>
+      ${tr.back.length ? `<p class="back-line">${esc(t("back_load", { list: backList(tr) }))}</p>` : ""}
+      ${btns ? `<div class="actions">${btns}</div>` : ""}</div>`;
   }
   async function renderOffers(demo) {
     $("role").textContent = `${ME_V.owner} · ${ME_V.type} ${ME_V.reg}`;
@@ -508,13 +517,13 @@
     $("offEarn").textContent = rs(fresh.reduce((s, tr) => s + tr.earn, 0));
     $("sortRow").hidden = $("sortNote").hidden = !state.live;
     $("sortPay").checked = state.sortPay;
-    $("offers").innerHTML = fresh.map((tr) => offerCard(tr, "offered")).join("") || `<div class="card muted">${esc(t("no_offers"))}</div>`;
+    $("offers").innerHTML = fresh.map((tr) => offerCard(tr, "offered")).join("") || empty("no_offers");
     $("accH").hidden = false;
     $("accepted").innerHTML = acc.map((tr) => offerCard(tr, "accepted")).join("") + passed.map((tr) => offerCard(tr, "skipped")).join("")
-      || `<div class="card muted">${esc(t("no_accepted"))}</div>`;
+      || empty("no_accepted");
     $("reofferNote").hidden = !state.live;
     document.querySelectorAll("#offers button, #accepted button").forEach((b) => (b.onclick = () => act(b.dataset.a, b.dataset.t)));
-    $("log").innerHTML = state.log.length ? state.log.map((l) => `<li>${esc(l.text)}<small>${esc(l.sub)}</small></li>`).join("") : '<li class="muted">No activity yet</li>';
+    $("log").innerHTML = state.log.length ? state.log.map((l) => `<li>${esc(l.text)}<small>${esc(l.sub)}</small></li>`).join("") : `<li class="muted">${esc(t("no_activity"))}</li>`;
   }
   $("sortPay").onchange = () => { state.sortPay = $("sortPay").checked; localStorage.setItem("sg_sort", state.sortPay ? "1" : "0"); renderOffers(); };
   async function act(a, id, quiet) {
@@ -534,24 +543,27 @@
 
   // ---------- POOL ----------
   function renderPool() {
-    const W = 360, H = 300, pad = 26, V = state.villages;
+    // drawn at the map's real pixel size so labels stay 12px on a phone and on a desktop
+    const map = $("map"), W = Math.max(300, Math.round(map.clientWidth || 360)), H = Math.round(Math.min(560, Math.max(300, W * (W < 560 ? 1 : 0.68))));  // taller on phones so village labels do not collide
+    const pad = 32, V = state.villages;
+    map.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const pts = Object.values(V), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
     const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
     const P = (v) => { const [x, y] = V[v]; return [pad + ((x - minX) / (maxX - minX)) * (W - 2 * pad), H - pad - ((y - minY) / (maxY - minY)) * (H - 2 * pad)]; };
     let svg = "";
-    res.trips.forEach((tr, i) => {
-      const c = COLORS[i % COLORS.length];
+    res.trips.forEach((tr) => {
       const out = [...tr.stops, state.mandi].map(P).map((p) => p.join(",")).join(" ");
-      svg += `<polyline points="${out}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" opacity=".85"/>`;
       const ret = [state.mandi, ...tr.drops, tr.stops[0]].map(P).map((p) => p.join(",")).join(" ");
-      svg += `<polyline points="${ret}" fill="none" stroke="${tr.back.length ? "#e9a23b" : "#b0bdb7"}" stroke-width="${tr.back.length ? 2 : 1.5}" stroke-dasharray="${tr.back.length ? "6 4" : "2 4"}"/>`;
+      svg += `<polyline data-trip="${esc(tr.id)}" points="${ret}" fill="none" stroke="${tr.back.length ? INK.turmeric : INK.grey}" stroke-width="${tr.back.length ? 2 : 1.5}" stroke-dasharray="${tr.back.length ? "6 4" : "2 4"}"/>`;
+      svg += `<polyline data-trip="${esc(tr.id)}" points="${out}" fill="none" stroke="${tr.status === "needs_vehicle" ? INK.terra : INK.forest}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>`;
     });
     for (const v in V) {
-      const [x, y] = P(v);
-      if (v === state.mandi) svg += `<rect x="${x - 8}" y="${y - 8}" width="16" height="16" rx="3" fill="#16302b"/><text x="${x + 11}" y="${y + 4}" font-size="11" font-weight="700" fill="#16302b">${esc(v)}</text>`;
-      else svg += `<circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#16302b" stroke-width="1.5"/><text x="${x + 7}" y="${y - 6}" font-size="9.5" fill="#5b6b66">${esc(v)}</text>`;
+      const [x, y] = P(v), right = x < W - 120;  // labels flip left near the right edge so they are not cut off
+      const lx = right ? x + 9 : x - 9, anchor = right ? "start" : "end";
+      if (v === state.mandi) svg += `<rect x="${x - 7}" y="${y - 7}" width="14" height="14" rx="2" fill="${INK.deep}"/><text x="${right ? x + 12 : x - 12}" y="${y + 5}" text-anchor="${anchor}" font-size="13" font-weight="600" fill="${INK.ink}" paint-order="stroke" stroke="#f7f4ee" stroke-width="4">${esc(v)}</text>`;
+      else svg += `<circle cx="${x}" cy="${y}" r="4" fill="${INK.card}" stroke="${INK.ink}" stroke-width="1.5"/><text x="${lx}" y="${y - 6}" text-anchor="${anchor}" font-size="12" fill="${INK.ink3}" paint-order="stroke" stroke="#f7f4ee" stroke-width="3">${esc(v)}</text>`;
     }
-    $("map").innerHTML = svg;
+    map.innerHTML = svg;
     const pick = $("district");
     if (state.live && state.districts.length > 1) {
       pick.hidden = false;
@@ -562,18 +574,44 @@
         $("chat").innerHTML = ""; await load(); showLang(); renderPool();
       };
     }
-    $("solver").textContent = `${res.trips.length} trips · ${res.solver === "ortools" ? "OR-Tools" : res.solver} · ${Math.max(1, Math.round(res.ms))} ms`;
+    const n = res.trips.length;
+    $("solver").textContent = `${n === 1 ? t("trip_1") : t("trips_n", { n })} · ${res.solver === "ortools" ? "OR-Tools" : res.solver} · ${Math.max(1, Math.round(res.ms))} ms`;
     const pct = (a, b) => Math.round((1 - b / a) * 100);
-    const tiles = [
-      ["Trips needed", met.trips[1], met.trips[0], `-${pct(met.trips[0], met.trips[1])}%`],
-      ["Fill rate (out + back)", Math.round(met.fill[1] * 100) + "%", Math.round(met.fill[0] * 100) + "%", `+${Math.round((met.fill[1] - met.fill[0]) * 100)} pts`],
-      ["Cost per kg", "₹" + met.costPerKg[1].toFixed(2), "₹" + met.costPerKg[0].toFixed(2), `-${pct(met.costPerKg[0], met.costPerKg[1])}%`],
-      ["Empty return km", Math.round(met.emptyKm[1]), Math.round(met.emptyKm[0]), `-${pct(met.emptyKm[0], met.emptyKm[1])}%`],
-      ["Total vehicle km", Math.round(met.km[1]), Math.round(met.km[0]), `-${pct(met.km[0], met.km[1])}%`],
-      met.late !== undefined ? ["Late pickups", met.late, "n/a", ""] : ["Loads moved", (met.kg / 1000).toFixed(1) + " t", "same", ""],
+    const km = (x) => Math.round(x).toLocaleString("en-IN");
+    const rows = [
+      ["m_trips", met.trips[1], met.trips[0], `−${pct(met.trips[0], met.trips[1])}%`],
+      ["m_fill", Math.round(met.fill[1] * 100) + "%", Math.round(met.fill[0] * 100) + "%", `+${Math.round((met.fill[1] - met.fill[0]) * 100)} pts`],
+      ["m_cost", "₹" + met.costPerKg[1].toFixed(2), "₹" + met.costPerKg[0].toFixed(2), `−${pct(met.costPerKg[0], met.costPerKg[1])}%`],
+      ["m_empty", km(met.emptyKm[1]), km(met.emptyKm[0]), `−${pct(met.emptyKm[0], met.emptyKm[1])}%`],
+      ["m_km", km(met.km[1]), km(met.km[0]), `−${pct(met.km[0], met.km[1])}%`],
+      met.late !== undefined ? ["m_late", met.late, "n/a", ""] : ["m_kg", (met.kg / 1000).toFixed(1) + " t", t("same"), ""],
     ];
-    $("metrics").innerHTML = tiles.map(([l, o, b, d]) => `<div class="metric"><div class="lbl">${l}</div><span class="ours">${o}${d ? `<span class="delta">${d}</span>` : ""}</span><span class="base">Solo trips: ${b}</span></div>`).join("");
+    $("metrics").innerHTML = rows.map(([l, o, b, d]) => `<tr class="metric"><td>${esc(t(l))}</td><td class="ours">${o}</td><td class="base">${b}</td><td class="delta">${d}</td></tr>`).join("");
+    renderLedger();
   }
+  // every pooled trip, the ones that need a vehicle first; hovering a row picks out its route on the map
+  function renderLedger() {
+    const rank = { needs_vehicle: 0, offered: 1, skipped: 1, accepted: 2 };
+    const trips = res.trips.slice().sort((a, b) => (rank[a.status || "offered"] - rank[b.status || "offered"]) || String(a.window).localeCompare(String(b.window)));
+    const head = `<li class="head"><span class="l-id">${esc(t("col_trip"))}</span><span class="l-when">${esc(t("col_window"))}</span><span class="l-route">${esc(t("col_route"))}</span><span class="l-veh">${esc(t("col_vehicle"))}</span><span class="l-load">${esc(t("col_load"))}</span><span class="l-st">${esc(t("col_status"))}</span></li>`;
+    const rows = trips.map((tr) => {
+      const [pk, pc] = pillOf(tr.status === "skipped" || !tr.status ? "offered" : tr.status);
+      const v = tr.vehicle || {}, cap = v.cap || 1, fill = Math.min(100, Math.round((tr.outLoad / cap) * 100));
+      return `<li class="${pc}" data-trip="${esc(tr.id)}"><span class="l-id">${esc(tr.id)}</span><span class="l-when">${esc(winText(tr.window))}</span>
+        <span class="l-route">${tr.stops.map(esc).join(" → ")}</span>
+        <span class="l-veh">${v.owner ? `${esc(v.owner)} · ${esc(v.type)} ${esc(v.reg)}` : "—"}</span>
+        <span class="l-load">${esc(t("load_of", { kg: tr.outLoad, cap }))}<span class="bar"><i style="width:${fill}%"></i></span><small>${tr.back.length ? esc(t("back_load", { list: backList(tr) })) : esc(t("lg_empty"))}</small></span>
+        <span class="l-st"><span class="st ${pc}">${esc(t(pk))}</span></span></li>`;
+    }).join("");
+    $("ledger").innerHTML = trips.length ? `<ol class="ledger">${head}${rows}</ol>` : empty("no_trips");
+    const map = $("map");
+    $("ledger").querySelectorAll("li[data-trip]").forEach((li) => {
+      li.onmouseenter = () => { map.classList.add("focus"); map.querySelectorAll(`polyline[data-trip="${li.dataset.trip}"]`).forEach((p) => p.classList.add("on")); };
+      li.onmouseleave = () => { map.classList.remove("focus"); map.querySelectorAll("polyline.on").forEach((p) => p.classList.remove("on")); };
+    });
+  }
+  let resizeT;
+  window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if ($("s-pool").classList.contains("on")) renderPool(); }, 150); });
   $("btnRun").onclick = async () => {
     $("btnRun").disabled = true;
     if (state.live) await call("/api/pool?solver=ortools", { method: "POST" }).catch(() => {});
