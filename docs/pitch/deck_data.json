@@ -1,0 +1,271 @@
+{
+ "bench": {
+  "districts": 30,
+  "solvers": {
+   "heuristic": {
+    "cost_cut": 53.1,
+    "km_cut": 53.4,
+    "fill": 62.0,
+    "solo_fill": 27.1,
+    "late": 40,
+    "trips": 228,
+    "clashes": 70,
+    "solo_fallback": 0,
+    "loads": 799,
+    "subsidy_pct": 0.8
+   },
+   "ortools": {
+    "cost_cut": 57.2,
+    "km_cut": 58.2,
+    "fill": 61.9,
+    "solo_fill": 26.9,
+    "late": 0,
+    "trips": 300,
+    "clashes": 0,
+    "solo_fallback": 8,
+    "loads": 799,
+    "subsidy_pct": 2.8
+   },
+   "annealing": {
+    "cost_cut": 56.9,
+    "km_cut": 58.1,
+    "fill": 62.2,
+    "solo_fill": 26.8,
+    "late": 0,
+    "trips": 299,
+    "clashes": 0,
+    "solo_fallback": 10,
+    "loads": 799,
+    "subsidy_pct": 2.2
+   },
+   "qubo": {
+    "cost_cut": 54.8,
+    "km_cut": 54.1,
+    "fill": 57.2,
+    "solo_fill": 26.8,
+    "late": 0,
+    "trips": 326,
+    "clashes": 0,
+    "solo_fallback": 17,
+    "loads": 799,
+    "subsidy_pct": 6.2
+   }
+  }
+ },
+ "demo": {
+  "kolar": {
+   "ortools": {
+    "trips": 6,
+    "solo_trips": 27,
+    "cost_per_kg": 2.5,
+    "solo_cost_per_kg": 5.53,
+    "km": 788,
+    "solo_km": 1844,
+    "fill": 52,
+    "late": 0,
+    "loads": 16,
+    "return_loads": 11,
+    "vehicles": 13
+   },
+   "annealing": {
+    "trips": 6,
+    "solo_trips": 27,
+    "cost_per_kg": 2.5,
+    "solo_cost_per_kg": 5.53,
+    "km": 788,
+    "solo_km": 1844,
+    "fill": 52,
+    "late": 0,
+    "loads": 16,
+    "return_loads": 11,
+    "vehicles": 13
+   },
+   "qubo": {
+    "trips": 6,
+    "solo_trips": 27,
+    "cost_per_kg": 2.5,
+    "solo_cost_per_kg": 5.53,
+    "km": 786,
+    "solo_km": 1844,
+    "fill": 51,
+    "late": 0,
+    "loads": 16,
+    "return_loads": 11,
+    "vehicles": 13
+   },
+   "heuristic": {
+    "trips": 4,
+    "solo_trips": 26,
+    "cost_per_kg": 2.42,
+    "solo_cost_per_kg": 5.45,
+    "km": 764,
+    "solo_km": 1770,
+    "fill": 69,
+    "late": 3,
+    "loads": 16,
+    "return_loads": 11,
+    "vehicles": 13
+   }
+  },
+  "khanna": {
+   "ortools": {
+    "trips": 7,
+    "solo_trips": 24,
+    "cost_per_kg": 1.15,
+    "solo_cost_per_kg": 2.38,
+    "km": 509,
+    "solo_km": 1089,
+    "fill": 55,
+    "late": 0,
+    "loads": 16,
+    "return_loads": 8,
+    "vehicles": 10
+   },
+   "annealing": {
+    "trips": 6,
+    "solo_trips": 24,
+    "cost_per_kg": 1.17,
+    "solo_cost_per_kg": 2.38,
+    "km": 523,
+    "solo_km": 1089,
+    "fill": 57,
+    "late": 0,
+    "loads": 16,
+    "return_loads": 8,
+    "vehicles": 10
+   },
+   "qubo": {
+    "trips": 8,
+    "solo_trips": 24,
+    "cost_per_kg": 1.33,
+    "solo_cost_per_kg": 2.38,
+    "km": 592,
+    "solo_km": 1089,
+    "fill": 49,
+    "late": 0,
+    "loads": 16,
+    "return_loads": 8,
+    "vehicles": 10
+   },
+   "heuristic": {
+    "trips": 6,
+    "solo_trips": 23,
+    "cost_per_kg": 1.29,
+    "solo_cost_per_kg": 2.35,
+    "km": 600,
+    "solo_km": 1046,
+    "fill": 55,
+    "late": 1,
+    "loads": 16,
+    "return_loads": 8,
+    "vehicles": 10
+   }
+  }
+ },
+ "price_trip": {
+  "district": "Kolar district (demo)",
+  "id": "T3",
+  "window": "Tomorrow 5-7 AM",
+  "vehicle": {
+   "id": "V7",
+   "owner": "Shivanna",
+   "type": "Mini truck",
+   "reg": "KA-07 C 6604",
+   "cap": 2000,
+   "base": "Narsapura"
+  },
+  "stops": [
+   "Masti",
+   "Malur",
+   "Tekal"
+  ],
+  "drops": [
+   "Tekal",
+   "Malur",
+   "Masti",
+   "Narsapura"
+  ],
+  "km": 198,
+  "fare": 6550,
+  "earn_back": 3275,
+  "earn_out": 3275,
+  "back_goods": [
+   "Fertiliser",
+   "Poultry feed",
+   "Raw material"
+  ],
+  "back_kg": 1950,
+  "out_kg": 1950,
+  "arrive": 444,
+  "subsidy": 0,
+  "shares": [
+   {
+    "shipper": "Srinivas",
+    "goods": "Beans",
+    "kg": 250,
+    "km": 53,
+    "share": 18,
+    "pays": 606,
+    "solo": 3387,
+    "saves": 2781,
+    "capped": false
+   },
+   {
+    "shipper": "Malur FPO",
+    "goods": "Ragi",
+    "kg": 900,
+    "km": 39,
+    "share": 46,
+    "pays": 1581,
+    "solo": 2564,
+    "saves": 983,
+    "capped": false
+   },
+   {
+    "shipper": "Lakshmamma",
+    "goods": "Tomato",
+    "kg": 500,
+    "km": 39,
+    "share": 26,
+    "pays": 878,
+    "solo": 2564,
+    "saves": 1686,
+    "capped": false
+   },
+   {
+    "shipper": "Ramesh",
+    "goods": "Tomato",
+    "kg": 300,
+    "km": 27,
+    "share": 11,
+    "pays": 373,
+    "solo": 1931,
+    "saves": 1558,
+    "capped": false
+   }
+  ]
+ },
+ "qubo": {
+  "loads": 12,
+  "vehicles": 13,
+  "variables": 138,
+  "assignment": 72,
+  "slack": 66,
+  "quadratic_terms": 866
+ },
+ "tests": 69,
+ "speech": {
+  "models": [
+   "openai/whisper-large-v3-turbo",
+   "vasista22/whisper-hindi-medium"
+  ],
+  "seconds": 6.8,
+  "audio_seconds": 6.0,
+  "languages": [
+   "Hindi",
+   "Punjabi",
+   "Kannada",
+   "English"
+  ]
+ }
+}

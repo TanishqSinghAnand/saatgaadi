@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16302b">
+<title>SaathGaadi</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="appbar">
+    <div class="brand"><span class="logo">SG</span><div><b>SaathGaadi</b><small id="role">Farmer &middot; Samrala</small></div></div>
+    <div class="bar-btns"><button class="chip" id="switchRole" hidden data-t="switch_role">Switch role</button><button class="chip lang" id="lang" title="Language">EN</button></div>
+  </header>
+  <div class="offline" id="offline">Offline: bookings saved on phone, will sync</div>
+
+  <main>
+    <!-- ROLE ENTRY (demo only, not authentication) -->
+    <section class="screen" id="s-login">
+      <div class="hello"><h1 data-t="login_title">Who is using SaathGaadi?</h1><p data-t="login_sub"></p></div>
+      <div class="demo-tag" data-t="demo_signin"></div>
+      <button class="role-btn" data-role="farmer"><b data-t="role_farmer"></b><small id="loginFarmer">Simran Kaur</small></button>
+      <button class="role-btn" data-role="driver"><b data-t="role_driver"></b><small id="loginDriver">Gurdev Singh</small></button>
+      <button class="role-btn" data-role="mandi"><b data-t="role_mandi"></b><small data-t="role_mandi_sub"></small></button>
+      <div class="reset-box" id="resetBox" hidden>
+        <button class="ghost wide" id="btnReset" data-t="reset_demo">Reset demo</button>
+        <p class="muted" data-t="reset_note"></p>
+      </div>
+      <p class="muted" id="resetMsg"></p>
+    </section>
+
+    <!-- FARMER HOME -->
+    <section class="screen" id="s-farmer">
+      <div class="hello"><h1 id="fHello"></h1><p id="fSub"></p></div>
+      <div id="fNext"></div>
+      <div class="two-btns"><button id="fVoice" data-t="book_voice"></button><button class="ghost" id="fNew" data-t="new_booking"></button></div>
+      <form class="card form" id="fForm" hidden></form>
+      <div id="fMsg"></div>
+      <h3 class="sec" data-t="upcoming"></h3>
+      <div id="fBookings"></div>
+      <h3 class="sec" data-t="repeat_orders"></h3>
+      <div id="fOrders"></div>
+      <p class="muted demo-note" data-t="demo_recurring"></p>
+    </section>
+    <!-- BOOK -->
+    <section class="screen" id="s-book">
+      <div class="hello">
+        <h1>Send your load to mandi</h1>
+        <p>Speak in your language. We find neighbours going the same way.</p>
+      </div>
+      <div class="chat" id="chat"></div>
+      <div class="samples" id="samples"></div>
+      <button class="mic" id="mic"><span class="mic-ic"></span><span id="micLabel">Tap and speak</span></button>
+      <p class="hint">No reading needed &middot; Works on a basic phone by call or SMS</p>
+    </section>
+
+    <!-- MY TRIP -->
+    <section class="screen" id="s-trip">
+      <div class="status-card">
+        <div class="st-top"><span class="pill ok" id="tripPill">Pooled</span><span class="muted" id="tripWin"></span></div>
+        <h2 id="tripTitle"></h2>
+        <div class="veh" id="tripVeh"></div>
+        <ol class="timeline" id="tripStops"></ol>
+      </div>
+      <div class="card price">
+        <div class="row"><span>Your share</span><b id="pShare"></b></div>
+        <div class="row muted"><span>Solo trip would cost</span><s id="pSolo"></s></div>
+        <div class="save-big" id="pSave"></div>
+        <div class="how">
+          <b id="pHowT">How your price was set</b>
+          <p id="pHow"></p>
+        </div>
+        <div class="sim-tag" data-t="sim_tag"></div>
+      </div>
+      <div class="card" id="whyCard" hidden>
+        <b class="card-h" data-t="why_title"></b>
+        <p class="why" id="pWhy"></p>
+      </div>
+      <div class="card">
+        <b class="card-h">Sharing this trip</b>
+        <div id="coShip"></div>
+      </div>
+      <button class="ghost wide" id="btnListen">&#9654; <span data-t="read_aloud">Read aloud</span></button>
+    </section>
+
+    <!-- OFFERS (transporter) -->
+    <section class="screen" id="s-offers">
+      <div class="earn-head">
+        <div><small data-t="offered_n">Offered today</small><b id="offCount"></b></div>
+        <div><small data-t="if_all">If you accept all</small><b id="offEarn"></b></div>
+      </div>
+      <label class="sort-row" id="sortRow" hidden><input type="checkbox" id="sortPay"> <span data-t="sort_pay"></span></label>
+      <p class="muted" id="sortNote" hidden data-t="sort_note"></p>
+      <div id="offers"></div>
+      <h3 class="sec" id="accH" hidden data-t="drv_accepted"></h3>
+      <div id="accepted"></div>
+      <p class="muted" id="reofferNote" hidden data-t="reoffer_note"></p>
+      <div class="card">
+        <b class="card-h">Activity</b>
+        <ol class="log" id="log"></ol>
+      </div>
+    </section>
+
+    <!-- POOL (FPO / cafe operator) -->
+    <section class="screen" id="s-pool">
+      <div class="card map-card">
+        <div class="card-h-row"><b class="card-h">Tomorrow's pooled trips</b><select id="district" class="district-pick" hidden></select></div>
+        <div class="muted" id="solver"></div>
+        <svg id="map" viewBox="0 0 360 300"></svg>
+        <div class="legend"><span class="lg out"></span>To mandi <span class="lg back"></span>Return load</div>
+      </div>
+      <div class="metrics" id="metrics"></div>
+      <button class="wide" id="btnRun">Re-run pooling</button>
+    </section>
+  </main>
+
+  <nav class="tabs" id="tabs">
+    <a href="#farmer" data-s="farmer" data-roles="farmer"><i class="ic ic-home"></i>Home</a>
+    <a href="#book" data-s="book" data-roles="farmer all"><i class="ic ic-mic"></i>Book</a>
+    <a href="#trip" data-s="trip" data-roles="farmer all"><i class="ic ic-trip"></i>My trip</a>
+    <a href="#offers" data-s="offers" data-roles="driver all"><i class="ic ic-truck"></i>Offers</a>
+    <a href="#pool" data-s="pool" data-roles="mandi driver all"><i class="ic ic-map"></i>Pool</a>
+  </nav>
+</div>
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

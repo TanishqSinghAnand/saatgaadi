@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# speech model weights (several GB): re-create with scripts/download_models.py + the conversion in README
+models/
+models_download.log
+# local databases
+data/*.db
+bench/benchmark_run.log
+
+# secrets
+.env

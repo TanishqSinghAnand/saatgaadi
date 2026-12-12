@@ -1,0 +1,418 @@
+{
+ "name": "Jalandhar, Punjab (demo)",
+ "mandi": "Jalandhar Mandi",
+ "home": "Kartarpur",
+ "villages": {
+  "Jalandhar Mandi": [
+   0.0,
+   0.0
+  ],
+  "Kartarpur": [
+   -7.4,
+   12.8
+  ],
+  "Nakodar": [
+   -9.5,
+   -22.2
+  ],
+  "Phillaur": [
+   20.3,
+   -34.1
+  ],
+  "Adampur": [
+   13.2,
+   11.8
+  ],
+  "Shahkot": [
+   -22.6,
+   -27.2
+  ],
+  "Nurmahal": [
+   1.9,
+   -25.9
+  ],
+  "Goraya": [
+   18.6,
+   -22.3
+  ],
+  "Bhogpur": [
+   6.5,
+   25.3
+  ],
+  "Lohian": [
+   -35.2,
+   -18.2
+  ],
+  "Alawalpur": [
+   7.6,
+   11.7
+  ]
+ },
+ "windows": {
+  "Tomorrow 5-7 AM": [
+   300,
+   420
+  ],
+  "Tomorrow 9-11 AM": [
+   540,
+   660
+  ]
+ },
+ "samples": [
+  "Kall savere 15 bori aloo Kartarpur ton Jalandhar mandi bhejne ne",
+  "ਕੱਲ੍ਹ ਸਵੇਰੇ ਦਸ ਕੁਇੰਟਲ ਆਲੂ ਨਕੋਦਰ ਤੋਂ ਮੰਡੀ ਭੇਜਣੇ ਹਨ",
+  "Kal subah 6 quintal gobhi Phillaur se Jalandhar mandi bhejna hai",
+  "Tomorrow morning 20 crates carrots from Adampur to Jalandhar mandi",
+  "Kall savere 8 quintal matar Nurmahal ton Jalandhar mandi bhejni hai"
+ ],
+ "requests": [
+  {
+   "id": "R1",
+   "shipper": "Kulwant Singh",
+   "goods": "Potato",
+   "kg": 1200,
+   "from": "Kartarpur",
+   "to": "Jalandhar Mandi",
+   "window": "Tomorrow 5-7 AM",
+   "perishable": false,
+   "type": "out"
+  },
+  {
+   "id": "R2",
+   "shipper": "Paramjit Kaur",
+   "goods": "Cauliflower",
+   "kg": 400,
+   "from": "Kartarpur",
+   "to": "Jalandhar Mandi",
+   "window": "Tomorrow 5-7 AM",
+   "perishable": true,
+   "type": "out"
+  },
+  {
+   "id": "R3",
+   "shipper": "Sarbjit Singh",
+   "goods": "Potato",
+   "kg": 1500,
+   "from": "Nakodar",
+   "to": "Jalandhar Mandi",
+   "window": "Tomorrow 5-7 AM",
+   "perishable": false,
+   "type": "out"
+  },
+  {
+   "id": "R4",
+   "shipper": "Rajwinder Kaur",
+   "goods": "Peas",
+   "kg": 300,
+   "from": "Nakodar",
+   "to": "Jalandhar Mandi",
+   "window": "Tomorrow 5-7 AM",
+   "perishable": true,
+   "type": "out"
+  },
+  {
+   "id": "R5",
+   "shipper": "Jasbir Singh",
+   "goods": "Carrot",
+   "kg": 500,
+   "from": "Phillaur",
+   "to": "Jalandhar Mandi",
+   "window": "Tomorrow 5-7 AM",
+   "perishable": true,
+   "type": "out"
+  },
+  {
+   "id": "R6",
+   "shipper": "Harbhajan Singh",
+   "goods": "Milk cans",
+   "kg": 300,
+   "from": "Goraya",
+   "to": "Jalandhar Mandi",
+   "window": "Tomorrow 5-7 AM",
+   "perishable": true,
+   "type": "out"
+  },
+  {
+   "id": "R7",
+   "shipper": "Mandeep Kaur",
+   "goods": "Cabbage",
+   "kg": 450,
+   "from": "Nurmahal",
+   "to": "Jalandhar Mandi",
+   "window": "Tomorrow 5-7 AM",
+   "perishable": true,
+   "type": "out"
+  },
+  {
+   "id": "R8",
+   "shipper": "Tarsem Lal",
+   "goods": "Potato",
+   "kg": 900,
+   "from": "Adampur",
+   "to": "Jalandhar Mandi",
+   "window": "Tomorrow 5-7 AM",
+   "perishable": false,
+   "type": "out"
+  },
+  {
+   "id": "R9",
+   "shipper": "Sukhjinder Singh",
+   "goods": "Tomato",
+   "kg": 350,
+   "from": "Alawalpur",
+   "to": "Jalandhar Mandi",
+   "window": "Tomorrow 5-7 AM",
+   "perishable": true,
+   "type": "out"
+  },
+  {
+   "id": "R10",
+   "shipper": "Gurnam Singh",
+   "goods": "Cauliflower",
+   "kg": 300,
+   "from": "Bhogpur",
+   "to": "Jalandhar Mandi",
+   "window": "Tomorrow 5-7 AM",
+   "perishable": true,
+   "type": "out"
+  },
+  {
+   "id": "R11",
+   "shipper": "Avtar Singh",
+   "goods": "Potato",
+   "kg": 1100,
+   "from": "Shahkot",
+   "to": "Jalandhar Mandi",
+   "window": "Tomorrow 5-7 AM",
+   "perishable": false,
+   "type": "out"
+  },
+  {
+   "id": "R12",
+   "shipper": "Kamaljit Kaur",
+   "goods": "Peas",
+   "kg": 250,
+   "from": "Lohian",
+   "to": "Jalandhar Mandi",
+   "window": "Tomorrow 5-7 AM",
+   "perishable": true,
+   "type": "out"
+  },
+  {
+   "id": "R13",
+   "shipper": "Balbir Singh",
+   "goods": "Maize",
+   "kg": 1000,
+   "from": "Shahkot",
+   "to": "Jalandhar Mandi",
+   "window": "Tomorrow 9-11 AM",
+   "perishable": false,
+   "type": "out"
+  },
+  {
+   "id": "R14",
+   "shipper": "Charanjit Singh",
+   "goods": "Wheat",
+   "kg": 1200,
+   "from": "Phillaur",
+   "to": "Jalandhar Mandi",
+   "window": "Tomorrow 9-11 AM",
+   "perishable": false,
+   "type": "out"
+  },
+  {
+   "id": "R15",
+   "shipper": "Jaswant Kaur",
+   "goods": "Potato",
+   "kg": 800,
+   "from": "Bhogpur",
+   "to": "Jalandhar Mandi",
+   "window": "Tomorrow 9-11 AM",
+   "perishable": false,
+   "type": "out"
+  },
+  {
+   "id": "R16",
+   "shipper": "Ram Lubhaya",
+   "goods": "Mustard",
+   "kg": 400,
+   "from": "Nakodar",
+   "to": "Jalandhar Mandi",
+   "window": "Tomorrow 9-11 AM",
+   "perishable": false,
+   "type": "out"
+  }
+ ],
+ "backhauls": [
+  {
+   "id": "B1",
+   "shipper": "Doaba Khad Store",
+   "goods": "DAP fertiliser",
+   "kg": 700,
+   "from": "Jalandhar Mandi",
+   "to": "Kartarpur",
+   "window": "Return leg",
+   "perishable": false,
+   "type": "back"
+  },
+  {
+   "id": "B2",
+   "shipper": "Nakodar Agro Inputs",
+   "goods": "Urea",
+   "kg": 600,
+   "from": "Jalandhar Mandi",
+   "to": "Nakodar",
+   "window": "Return leg",
+   "perishable": false,
+   "type": "back"
+  },
+  {
+   "id": "B3",
+   "shipper": "Doaba Seed Potato Depot",
+   "goods": "Seed potato",
+   "kg": 800,
+   "from": "Jalandhar Mandi",
+   "to": "Adampur",
+   "window": "Return leg",
+   "perishable": false,
+   "type": "back"
+  },
+  {
+   "id": "B4",
+   "shipper": "Verka Feed Depot",
+   "goods": "Cattle feed",
+   "kg": 400,
+   "from": "Jalandhar Mandi",
+   "to": "Goraya",
+   "window": "Return leg",
+   "perishable": false,
+   "type": "back"
+  },
+  {
+   "id": "B5",
+   "shipper": "Phillaur Traders",
+   "goods": "Groceries",
+   "kg": 300,
+   "from": "Jalandhar Mandi",
+   "to": "Phillaur",
+   "window": "Return leg",
+   "perishable": false,
+   "type": "back"
+  },
+  {
+   "id": "B6",
+   "shipper": "Shahkot Khad Bhandar",
+   "goods": "Urea",
+   "kg": 500,
+   "from": "Jalandhar Mandi",
+   "to": "Shahkot",
+   "window": "Return leg",
+   "perishable": false,
+   "type": "back"
+  },
+  {
+   "id": "B7",
+   "shipper": "Bhogpur Agri",
+   "goods": "Crates and sacks",
+   "kg": 250,
+   "from": "Jalandhar Mandi",
+   "to": "Bhogpur",
+   "window": "Return leg",
+   "perishable": false,
+   "type": "back"
+  },
+  {
+   "id": "B8",
+   "shipper": "Nurmahal Kisan Store",
+   "goods": "Wheat seed",
+   "kg": 450,
+   "from": "Jalandhar Mandi",
+   "to": "Nurmahal",
+   "window": "Return leg",
+   "perishable": false,
+   "type": "back"
+  }
+ ],
+ "vehicles": [
+  {
+   "id": "V1",
+   "owner": "Harjit Singh",
+   "type": "Mini truck",
+   "reg": "PB-08 C 2214",
+   "cap": 3000,
+   "base": "Kartarpur"
+  },
+  {
+   "id": "V2",
+   "owner": "Joginder Singh",
+   "type": "Mini truck",
+   "reg": "PB-08 C 5530",
+   "cap": 3000,
+   "base": "Nakodar"
+  },
+  {
+   "id": "V3",
+   "owner": "Satpal Singh",
+   "type": "Tempo",
+   "reg": "PB-08 B 7712",
+   "cap": 2000,
+   "base": "Phillaur"
+  },
+  {
+   "id": "V4",
+   "owner": "Mohan Lal",
+   "type": "Pickup",
+   "reg": "PB-08 P 3381",
+   "cap": 1500,
+   "base": "Adampur"
+  },
+  {
+   "id": "V5",
+   "owner": "Nirmal Singh",
+   "type": "Tempo",
+   "reg": "PB-08 B 4420",
+   "cap": 2000,
+   "base": "Shahkot"
+  },
+  {
+   "id": "V6",
+   "owner": "Sohan Singh",
+   "type": "Mini truck",
+   "reg": "PB-08 C 9015",
+   "cap": 3000,
+   "base": "Bhogpur"
+  },
+  {
+   "id": "V7",
+   "owner": "Ajit Singh",
+   "type": "Pickup",
+   "reg": "PB-08 P 6602",
+   "cap": 1500,
+   "base": "Nurmahal"
+  },
+  {
+   "id": "V8",
+   "owner": "Rakesh Kumar",
+   "type": "Tempo",
+   "reg": "PB-08 B 1187",
+   "cap": 2000,
+   "base": "Goraya"
+  },
+  {
+   "id": "V9",
+   "owner": "Pritam Singh",
+   "type": "Pickup",
+   "reg": "PB-08 P 8840",
+   "cap": 1500,
+   "base": "Lohian"
+  },
+  {
+   "id": "V10",
+   "owner": "Gian Chand",
+   "type": "Mini truck",
+   "reg": "PB-08 C 3376",
+   "cap": 3000,
+   "base": "Alawalpur"
+  }
+ ]
+}

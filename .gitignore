@@ -1,0 +1,48 @@
+# dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# builds
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.keystore
+!apps/mobile/android/app/debug.keystore
+
+# local data
+deploy/_space/
+services/api/storage/
+services/api/*.db
+*.sqlite3
+data/maps/raw/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Android / RN
+apps/mobile/android/.gradle/
+apps/mobile/android/app/build/
+apps/mobile/android/build/
+apps/mobile/android/app/.cxx/
+apps/mobile/android/local.properties
+apps/mobile/.bundle/
+*.apk
+*.aab
+*.hprof
+public/maplibre/

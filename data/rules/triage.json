@@ -1,0 +1,34 @@
+{
+  "version": "triage-v1",
+  "description": "Deterministic, explainable incident triage. Shared by the backend (authoritative) and mobile (local preview). Score = sum of matched factor weights; thresholds map score to P1/P2/P3. Every matched factor is stored with the incident so the reason is never hidden.",
+  "thresholds": { "P1": 60, "P2": 30 },
+  "factors": [
+    { "code": "CRITICAL_INJURY", "label": "critical injury reported", "weight": 45 },
+    { "code": "TRAPPED", "label": "people trapped", "weight": 40 },
+    { "code": "BUILDING_COLLAPSE", "label": "building collapse", "weight": 35 },
+    { "code": "FIRE", "label": "active fire", "weight": 30 },
+    { "code": "SOS", "label": "SOS distress signal", "weight": 25 },
+    { "code": "INJURED", "label": "injured people", "weight": 20, "perUnit": 5, "maxUnits": 4, "unitLabel": "per injured person beyond the first" },
+    { "code": "PEOPLE_AFFECTED", "label": "people affected", "weight": 0, "perUnit": 3, "maxUnits": 10, "unitLabel": "per person affected" },
+    { "code": "IN_HAZARD_ZONE", "label": "inside active hazard zone", "weight": 15, "severityBonus": { "EXTREME": 15, "SEVERE": 10, "MODERATE": 5, "MINOR": 0 } },
+    { "code": "VULNERABLE", "label": "vulnerable person (child / elderly / disabled / pregnant)", "weight": 15 },
+    { "code": "ISOLATED", "label": "isolated / access cut off", "weight": 10 },
+    { "code": "MEDICAL", "label": "medical emergency", "weight": 20 },
+    { "code": "LANDSLIDE", "label": "landslide", "weight": 25 },
+    { "code": "FLOOD", "label": "flooding", "weight": 10 },
+    { "code": "INFRASTRUCTURE", "label": "critical infrastructure damage", "weight": 10 },
+    { "code": "FRESH", "label": "report is fresh (< 15 min)", "weight": 5 },
+    { "code": "STALE", "label": "report is stale (> 6 h, unconfirmed)", "weight": -10 }
+  ],
+  "typeFactors": {
+    "PERSON_TRAPPED": ["TRAPPED"],
+    "BUILDING_COLLAPSE": ["BUILDING_COLLAPSE"],
+    "FIRE": ["FIRE"],
+    "MEDICAL_EMERGENCY": ["MEDICAL"],
+    "LANDSLIDE": ["LANDSLIDE"],
+    "FLOOD": ["FLOOD"],
+    "FLOODED_ROAD": ["FLOOD"],
+    "INFRASTRUCTURE_DAMAGE": ["INFRASTRUCTURE"],
+    "POWER_OUTAGE": ["INFRASTRUCTURE"]
+  }
+}
