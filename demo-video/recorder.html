@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>SaathGaadi voiceover recorder</title>
+<style>
+  body { font: 16px/1.5 "Segoe UI", system-ui, sans-serif; margin: 0; background: #f7f4ee; color: #221f1a;
+         display: grid; grid-template-columns: 1fr 340px; min-height: 100vh; }
+  main { padding: 48px 56px; }
+  aside { border-left: 1px solid rgba(34,31,26,.12); padding: 24px; overflow: auto; max-height: 100vh; box-sizing: border-box; }
+  .muted { color: #6e675d; }
+  #say { font-size: 34px; line-height: 1.35; margin: 12px 0 24px; max-width: 30ch; }
+  #show { background: #efe9df; padding: 12px 16px; border-radius: 8px; max-width: 60ch; }
+  #status { margin-top: 28px; font-weight: 600; color: #1d6149; }
+  body.rec #status { color: #a8452c; }
+  body.rec #say { border-left: 4px solid #a8452c; padding-left: 16px; }
+  #next { margin-top: 40px; max-width: 60ch; }
+  audio { margin-top: 16px; }
+  kbd { border: 1px solid rgba(34,31,26,.25); border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; font: 13px ui-monospace, monospace; background: #fdfbf7; }
+  .keys { margin-top: 40px; color: #555047; font-size: 14px; }
+  ol { padding-left: 24px; margin: 8px 0; }
+  li { margin: 4px 0; cursor: pointer; }
+  li.cur { font-weight: 600; }
+  li.done { color: #1d6149; }
+  li.done::after { content: "  ✓"; }
+</style>
+<body>
+<main>
+  <div class="muted" id="pos"></div>
+  <div id="say"></div>
+  <div id="show"></div>
+  <div id="status"></div>
+  <audio id="play" controls hidden></audio>
+  <div id="next" class="muted"></div>
+  <p class="keys">
+    <kbd>Enter</kbd> start · stop · keep &nbsp; <kbd>R</kbd> redo &nbsp; <kbd>S</kbd> skip &nbsp;
+    <kbd>←</kbd> <kbd>→</kbd> move &nbsp; <kbd>P</kbd> play saved take
+  </p>
+</main>
+<aside><b>Lines</b><ol id="list"></ol><p id="total" class="muted"></p></aside>
+<script>
+  let lines = [], takes = {}, i = 0, mode = "idle", stream, rec, chunks, t0, blob, ms;
+  const $ = (id) => document.getElementById(id);
+  const sec = (v) => (v / 1000).toFixed(1) + " s";
+
+  async function load() {
+    const s = await (await fetch("/state")).json();
+    lines = s.lines; takes = s.takes;
+    const first = lines.findIndex((l) => !takes[l.id]);
+    i = first < 0 ? 0 : first;
+    draw();
+  }
+
+  function draw() {
+    const l = lines[i], t = takes[l.id];
+    document.body.className = mode;
+    $("pos").textContent = `Line ${i + 1} of ${lines.length}`;
+    $("say").textContent = l.say;
+    $("show").textContent = "On screen: " + l.show;
+    $("status").textContent = {
+      idle: t ? `Saved take: ${sec(t.ms)}. Enter records it again, → moves on` : "Press Enter, then read the line",
+      rec: "Recording. Press Enter when you finish",
+      review: "Listen back. Enter keeps it, R records again, S skips",
+      saving: "Saving",
+    }[mode];
+    if (mode !== "review") $("play").hidden = true;
+    $("next").textContent = lines[i + 1] ? "Next: " + lines[i + 1].say : "Last line";
+    $("list").innerHTML = lines.map((x, k) => `<li data-k="${k}" class="${k === i ? "cur" : ""} ${takes[x.id] ? "done" : ""}">${x.id}</li>`).join("");
+    const total = lines.reduce((a, x) => a + (takes[x.id]?.ms || 0), 0);
+    const done = lines.filter((x) => takes[x.id]).length;
+    $("total").textContent = `${done} of ${lines.length} recorded · ${Math.floor(total / 60000)}:${String(Math.round(total / 1000) % 60).padStart(2, "0")} of speech`;
+  }
+
+  async function start() {
+    stream ??= await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
+    chunks = [];
+    rec = new MediaRecorder(stream);
+    rec.ondataavailable = (e) => chunks.push(e.data);
+    rec.onstop = () => {
+      ms = performance.now() - t0;
+      blob = new Blob(chunks, { type: rec.mimeType });
+      $("play").src = URL.createObjectURL(blob);
+      $("play").hidden = false;
+      $("play").play();
+      mode = "review"; draw();
+    };
+    rec.start();
+    t0 = performance.now();
+    mode = "rec"; draw();
+  }
+
+  async function keep() {
+    mode = "saving"; draw();
+    const id = lines[i].id;
+    const r = await fetch(`/take/${id}?ms=${Math.round(ms)}`, { method: "PUT", body: blob });
+    if (!r.ok) { mode = "review"; $("status").textContent = "Could not save. Is the recorder server still running?"; return; }
+    takes[id] = { ms: Math.round(ms) };
+    mode = "idle";
+    if (i < lines.length - 1) i++;
+    draw();
+  }
+
+  function move(d) { if (mode === "rec") return; i = Math.max(0, Math.min(lines.length - 1, i + d)); mode = "idle"; draw(); }
+
+  document.addEventListener("keydown", async (e) => {
+    if (e.repeat || mode === "saving") return;
+    const k = e.key.toLowerCase();
+    if (["enter", "r", "s", "p", "arrowleft", "arrowright"].includes(k)) e.preventDefault();
+    try {
+      if (k === "enter") { if (mode === "rec") rec.stop(); else if (mode === "review") await keep(); else await start(); }
+      else if (k === "r" && mode !== "rec") { $("play").pause(); await start(); }
+      else if (k === "s") { if (mode === "rec") { rec.onstop = null; rec.stop(); } move(1); }
+      else if (k === "p" && mode === "idle" && takes[lines[i].id]) { $("play").src = `/audio/${lines[i].id}?${Date.now()}`; $("play").hidden = false; $("play").play(); }
+      else if (k === "arrowleft") move(-1);
+      else if (k === "arrowright") move(1);
+    } catch (err) { mode = "idle"; draw(); $("status").textContent = "Microphone problem: " + err.message; }
+  });
+  $("list").addEventListener("click", (e) => { const k = e.target.dataset.k; if (k !== undefined && mode !== "rec") { i = +k; mode = "idle"; draw(); } });
+  load();
+</script>
+</body>
+</html>

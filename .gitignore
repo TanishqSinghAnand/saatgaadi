@@ -46,3 +46,6 @@ apps/mobile/.bundle/
 *.aab
 *.hprof
 public/maplibre/
+demo-video/.voiceover/
+demo-video/.venv/
+demo-video/out/
