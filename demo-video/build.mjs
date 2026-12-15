@@ -74,6 +74,12 @@ const speech = lines.reduce((a, l) => a + l.ms, 0);
 const fmt = (ms) => `${Math.floor(ms / 60000)}:${String(Math.round(ms / 1000) % 60).padStart(2, "0")}`;
 console.log(`${lines.length} lines, ${fmt(speech)} of speech, about ${fmt(speech + LEAD + TAIL + GAP * lines.length)} of video (${HUMAN ? "recorded takes" : `voice ${VOICE}, rate ${RATE}`})`);
 if (process.argv.includes("--audio-only")) process.exit(0);
+// Chrome plays this file as the microphone, so the voice booking goes through the real speech model
+const micWav = path.join(out, "mic.wav");
+const hindi = lines.find((l) => l.id === "voice-hindi");
+// the take as recorded, not the trimmed narration copy: Whisper heard "gobhi" wrongly from the trimmed one
+const micSrc = HUMAN ? path.join(dir, ".voiceover", "voice-hindi.webm") : hindi && hindi.mp3;
+if (hindi) run(FFMPEG, ["-y", "-v", "error", "-i", micSrc, "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", "-af", "adelay=250,apad=pad_dur=1", micWav]);
 
 // ---------- 2. app run + screen recording ----------
 const db = path.join(out, "demo.db");
@@ -88,9 +94,18 @@ for (let i = 0; ; i++) {
   await sleep(500);
 }
 await fetch(BASE + "/api/demo/reset", { method: "POST" });
+if (hindi) {  // load both speech models now, and stop early if this take would not come out as a full booking
+  const fd = new FormData();
+  fd.append("audio", new Blob([fs.readFileSync(micWav)], { type: "audio/wav" }), "mic.wav"); fd.append("caller", "warmup"); fd.append("shipper", "Warmup");
+  const j = await (await fetch(BASE + "/api/voice/audio", { method: "POST", body: fd })).json();
+  const s = j.slots || {}, got = ["goods", "kg", "from"].filter((k) => s[k] && s[k].value);
+  console.log(`speech check: "${j.asr && j.asr.text}" -> ${got.join(", ")} (${j.asr && j.asr.model}, ${j.asr && j.asr.seconds}s)`);
+  if (got.length < 3) { stopServer(); throw new Error("The voice-hindi take did not give crop, quantity and village; re-record it"); }
+}
 
 const puppeteer = createRequire(import.meta.url)(PUPPETEER);
-const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--hide-scrollbars", "--force-color-profile=srgb"] });
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--hide-scrollbars", "--force-color-profile=srgb",
+  ...(hindi ? ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-audio-capture=${micWav.replace(/\\/g, "/")}%noloop`] : [])] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1536, height: 864, deviceScaleFactor: 1.25 });  // desktop layout, recorded at 1920x1080
 await page.evaluateOnNewDocument(() => {
@@ -204,7 +219,20 @@ const scenes = {
     await at(0.97); await point("#fCancel", { click: true });
   },
   "voice-start": async (at) => { await top(); await at(0.5); await point("#fVoice", { click: true }); },
-  "voice": async (at) => { await point('#samples button[data-i="2"]', { click: true }); await at(0.6); await point("#chat .msg.me", { last: true }); },
+  // real recording: tap the mic, the farmer speaks (the fake microphone plays voice-hindi), tap again to send
+  "voice": async (at) => { await point("#mic"); await at(0.7); await point("#mic", { click: true }); },
+  "voice-hindi": async (at) => { await at(1.0); await point("#mic", { click: true }); },
+  "voice-meaning": async (at) => { await point("#chat .msg.me", { last: true }); },
+  "voice-asr": async (at) => {
+    await page.waitForFunction(() => document.querySelector("#chat .asr") || /Could not hear/.test(document.getElementById("chat").textContent), { timeout: 90000 });
+    if (!(await page.$("#chat .asr"))) { await browser.close(); stopServer(); throw new Error("The app could not hear the recording; video not built"); }
+    await point("#chat .asr", { last: true });
+    await sleep(800);
+    if (!(await page.$("#chat button.no"))) {  // the model missed a field, so the app asked a question instead of reading back
+      const heard = await page.$eval("#chat", (e) => e.innerText.split("\n").find((x) => x.startsWith("\u201c")) || "");
+      await browser.close(); stopServer(); throw new Error(`Whisper heard ${heard} and missed a field; video not built`);
+    }
+  },
   "readback": async (at) => { await point("#chat table.booking", { last: true }); await at(0.5); await point("#chat table.booking tr:nth-child(3)", { last: true }); },
   "ask": async (at) => { await at(0.4); await point("#chat button.no", { click: true, last: true }); await at(0.8); await point("#chat form.fix button.ok", { click: true, last: true }); },
   "confirm": async (at) => { await point("#chat button.ok", { last: true }); await at(0.45); await point("#chat button.ok", { click: true, last: true }); },
