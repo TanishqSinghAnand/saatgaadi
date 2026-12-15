@@ -1,0 +1,8 @@
+{
+  "name": "saathgaadi",
+  "private": true,
+  "description": "Browser automation for the demo video (demo-video) and the deck screenshots (docs/pitch)",
+  "devDependencies": {
+    "puppeteer-core": "25.12.0"
+  }
+}

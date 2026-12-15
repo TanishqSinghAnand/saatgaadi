@@ -20,7 +20,7 @@ const VOICE = arg("--voice", "en-IN-NeerjaExpressiveNeural"), RATE = arg("--rate
 const PORT = 8012, BASE = `http://127.0.0.1:${PORT}`;
 const LEAD = 1000, GAP = 700, TAIL = 1800;  // ms of quiet before the first line, between lines, after the last
 const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const PUPPETEER = process.env.PUPPETEER_CORE || "D:/Coding/Hack-o-octa/node_modules/puppeteer-core";
+const PUPPETEER = process.env.PUPPETEER_CORE || "puppeteer-core"; // from the root package.json: npm install
 const EDGE_TTS = path.join(dir, ".venv", "Scripts", "edge-tts.exe");
 const API_DIR = path.join(root, "services", "saathgaadi-api");
 

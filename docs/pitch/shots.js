@@ -1,5 +1,5 @@
 // Capture phone-sized screenshots of the SaathGaadi mobile app.
-const puppeteer = require("D:/Coding/Hack-o-octa/node_modules/puppeteer-core");
+const puppeteer = require("puppeteer-core");
 const OUT = process.argv[3] || "D:/Coding/hackathons/SaathGaadi/docs/pitch/screens";
 const BASE = process.argv[2] || "file:///D:/Coding/hackathons/SaathGaadi/apps/saathgaadi-web/index.html";
 const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";

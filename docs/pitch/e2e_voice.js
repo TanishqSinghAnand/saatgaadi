@@ -1,6 +1,6 @@
 // End-to-end: a WAV file plays as the phone's microphone; tap the mic, "speak", tap again, wait for the booking.
 // Usage: node e2e_voice.js <wav path> <district> <lang> <out.png>
-const puppeteer = require("D:/Coding/Hack-o-octa/node_modules/puppeteer-core");
+const puppeteer = require("puppeteer-core");
 const [wav, district = "kolar", lang = "en", out = "e2e_voice.png"] = process.argv.slice(2);
 const BASE = "http://localhost:8010/";
 

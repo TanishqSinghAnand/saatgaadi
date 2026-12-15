@@ -75,7 +75,7 @@ Open http://127.0.0.1:8010. The server also serves the web app, starts in the Kh
 | `services/saathgaadi-api` | FastAPI backend: speech, language parser, planners, pricing, SMS. Its README lists every module and route |
 | `docs/ARCHITECTURE.md` | Detailed design |
 | `docs/pitch` | Presentation and the scripts that build it |
-| `demo-video` | Voiceover recorder and the script that records the demo video from the running app |
+| `demo-video` | Voiceover recorder and the script that records the demo video from the running app (run `npm install` in the repo root first, for puppeteer-core) |
 | `deploy` | Packaging for the free Hugging Face Space that hosts the backend |
 | `research_notes` | Notes on competitors, voice models, policy, payments and optimisation |
 | `scripts` | Demo, public-mode and deploy helpers |
