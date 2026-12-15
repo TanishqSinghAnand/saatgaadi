@@ -37,8 +37,8 @@ cp models/tok/tokenizer.json models/vasista22__whisper-hindi-medium-ct2-int8/
 - `vasista22/whisper-hindi-medium` (Apache-2.0): Hindi transcription (fine-tuned on Indian Hindi).
 - Both run int8 on CPU through faster-whisper. Each request gets a vocabulary hint in the caller's script
   (this district's villages, crops and units), which fixes most place-name errors.
-- Language is detected only for a first-time caller and then remembered per caller; the app sends the language
-  the user picked. On a laptop CPU a 5 s voice note takes about 6 s; a GPU server brings that under a second.
+- Language is detected only for a first-time caller and then remembered per caller. The app sends the language
+  the user picked when it is Punjabi or Hindi; with an English screen it sends none, so the server detects it. On a laptop CPU a 5 s voice note takes about 6 s; a GPU server brings that under a second.
 
 ## SMS (Twilio)
 

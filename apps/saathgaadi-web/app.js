@@ -311,7 +311,8 @@
     const me = bubble("me", wave(Math.max(1, Math.round(secs))) + "<i>Listening…</i>");
     const fd = new FormData();
     fd.append("audio", blob, "note.webm"); fd.append("caller", caller);
-    fd.append("shipper", localStorage.getItem("sg_name") || "App user"); if (state.lang) fd.append("lang", state.lang);
+    // an English screen says nothing about the spoken language (farmers often speak Hindi or Punjabi), so let the server detect it
+    fd.append("shipper", localStorage.getItem("sg_name") || "App user"); if (state.lang && state.lang !== "en") fd.append("lang", state.lang);
     let j;
     try {
       const r = await fetch(API + "/api/voice/audio", { method: "POST", body: fd, headers: HDR });
