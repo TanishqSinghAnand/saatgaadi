@@ -19,14 +19,10 @@ coverage/
 !.env.example
 *.pem
 *.keystore
-!apps/mobile/android/app/debug.keystore
 
 # local data
 deploy/_space/
-services/api/storage/
-services/api/*.db
 *.sqlite3
-data/maps/raw/
 
 # OS / editor
 .DS_Store
@@ -35,17 +31,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
-# Android / RN
-apps/mobile/android/.gradle/
-apps/mobile/android/app/build/
-apps/mobile/android/build/
-apps/mobile/android/app/.cxx/
-apps/mobile/android/local.properties
-apps/mobile/.bundle/
-*.apk
-*.aab
-*.hprof
-public/maplibre/
 demo-video/.voiceover/
 demo-video/.venv/
 demo-video/out/

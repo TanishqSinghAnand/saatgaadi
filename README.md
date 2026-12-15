@@ -80,8 +80,6 @@ Open http://127.0.0.1:8010. The server also serves the web app, starts in the Kh
 | `research_notes` | Notes on competitors, voice models, policy, payments and optimisation |
 | `scripts` | Demo, public-mode and deploy helpers |
 
-`apps/command-center`, `apps/mobile`, `services/api`, `packages`, `data`, `docs/slides`, `docs/screenshots`, `docker-compose.yml` and the root `package.json` belong to Disaster OS, an earlier prototype that shares this repository. They are not part of SaathGaadi.
-
 ## Limits we know about
 
 - Bookings, vehicles and the tariff are simulated. We have not yet run a pilot with real farmers or drivers.
