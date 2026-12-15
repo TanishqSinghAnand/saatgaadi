@@ -17,6 +17,7 @@ for p in OUT.iterdir():  # keep .git so re-running only updates the files
 API = ROOT / "services" / "saathgaadi-api"
 shutil.copytree(API / "saathgaadi", OUT / "saathgaadi", ignore=shutil.ignore_patterns("__pycache__"))
 shutil.copytree(ROOT / "apps" / "saathgaadi-web", OUT / "web")
+(OUT / ".gitattributes").write_text("*.woff2 filter=lfs diff=lfs merge=lfs -text\n")  # the Hub rejects plain binary files
 (OUT / "README.md").write_text("---\ntitle: SaathGaadi\nsdk: gradio\nsdk_version: 5.9.1\napp_file: app.py\npinned: false\n---\nVoice-first pooled rural freight demo API (demo data only).\n")
 (OUT / "requirements.txt").write_text("fastapi\nuvicorn[standard]\nortools>=9.10\npydantic>=2.6\npython-multipart\nfaster-whisper>=1.1\nav>=12\nnumpy\n")
 (OUT / "app.py").write_text('''import os
